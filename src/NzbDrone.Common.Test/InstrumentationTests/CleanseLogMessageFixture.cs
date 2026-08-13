@@ -125,6 +125,13 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         // Discord
         [TestCase(@"https://discord.com/api/webhooks/mySecret")]
         [TestCase(@"https://discord.com/api/webhooks/mySecret/01233210")]
+
+
+        // JSON-escaped Urls. An indexer error message embeds the request Url, and by the time
+        // it reaches the logger it has been serialised, so each '&' is the six characters
+        // \u0026. The character before the parameter name is then '6', not '&'.
+        [TestCase(@"{""errorMessage"":""[429:TooManyRequests] [GET] at [http://localhost:9696/10/api?t=tvsearch\u0026cat=5000\u0026apikey=mySecret\u0026offset=0\u0026limit=100]""}")]
+        [TestCase(@"[GET] at [https://api.nzb.su/api?t=search\u0026extended=1\u0026passkey=mySecret\u0026q=Diggers]")]
         public void should_clean_message(string message)
         {
             var cleansedMessage = CleanseLogMessage.Cleanse(message);
